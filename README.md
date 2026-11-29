@@ -1,0 +1,69 @@
+# OPC History
+
+A tiny [OpenCode](https://opencode.ai) plugin that appends tool calls to a plain-text history file:
+
+```text
+~/.opc_history.log
+```
+
+## Install
+
+On **macOS** or **Linux**, including **Fedora Silverblue**, clone or download this repository, open a terminal in its directory, and run:
+
+```sh
+sh install.sh
+```
+
+Quit and restart OpenCode. The plugin applies across projects and creates the log when it loads.
+
+The installer copies one file to `~/.config/opencode/plugins/opc-history.js` (or `$XDG_CONFIG_HOME/opencode/plugins/opc-history.js` if set). Run it again to update.
+
+No sudo, system packages, or separate Node.js installation are needed to use the plugin. OpenCode runs it. On Silverblue, run the installer as the same user and in the same environment as OpenCode, including inside Toolbox if that is where OpenCode runs.
+
+## Read
+
+```sh
+less ~/.opc_history.log
+```
+
+Or follow new entries:
+
+```sh
+tail -f ~/.opc_history.log
+```
+
+Example:
+
+```text
+2026-11-29T17:10:01.000Z [bash] /project | git status
+2026-11-29T17:10:03.000Z [read] /project | /project/package.json
+2026-11-29T17:10:07.000Z [edit] /project | /project/src/index.ts
+```
+
+One line per tool request, with a UTC timestamp, tool name, project, and full command or file path. Other tools show their arguments. Multiline commands use literal `\n` and `\r` so each entry stays on one line.
+
+Logs append indefinitely, like shell history. They record requests, not command output or individual child processes. The log is private to your user and may contain secrets included in commands.
+
+## Uninstall
+
+```sh
+rm "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/plugins/opc-history.js"
+```
+
+Restart OpenCode. Your history file stays in place.
+
+## Development
+
+Node.js 18 or later is needed only for development. There are no dependencies to install.
+
+```sh
+npm test
+```
+
+The plugin uses OpenCode's `tool.execute.before` hook. Checked against OpenCode 1.19.6.
+
+## License
+
+Copyright (C) 2026 OPC History contributors.
+
+Licensed under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`). Distributed without warranty.

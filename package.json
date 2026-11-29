@@ -1,0 +1,13 @@
+{
+  "name": "opc-history",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A plain-text history log of OpenCode tool calls",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "test": "node --test tests/plugin.test.mjs",
+    "install:user": "sh install.sh"
+  },
+  "engines": { "node": ">=18" }
+}
