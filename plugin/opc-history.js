@@ -10,7 +10,12 @@ export default async function OpcHistoryPlugin({ directory }) {
   return {
     "tool.execute.before": async ({ tool }, { args }) => {
       const details = args?.command ?? args?.filePath ?? args?.path ?? JSON.stringify(args ?? {});
-      const line = `${new Date().toISOString()} [${tool}] ${directory} | ${details}`;
+      const now = new Date();
+      const offset = -now.getTimezoneOffset();
+      const local = new Date(now.getTime() + offset * 60000).toISOString().slice(0, -1);
+      const pad = (value) => String(value).padStart(2, "0");
+      const zone = `${offset >= 0 ? "+" : "-"}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
+      const line = `${local}${zone} [${tool}] ${directory} | ${details}`;
       appendFileSync(logFile, line.replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "\n", { mode: 0o600 });
     },
   };
