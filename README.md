@@ -16,9 +16,13 @@ sh install.sh
 
 Quit and restart OpenCode. The plugin applies across projects and creates the log when it loads.
 
-The installer copies one file to `~/.config/opencode/plugins/opc-history.js` (or `$XDG_CONFIG_HOME/opencode/plugins/opc-history.js` if set). Run it again to update.
+The installer copies one file to `~/.config/opencode/plugins/opc-history.js` (or `$XDG_CONFIG_HOME/opencode/plugins/opc-history.js` if set).
 
 No sudo, system packages, or separate Node.js installation are needed to use the plugin. OpenCode runs it. On Silverblue, run the installer as the same user and in the same environment as OpenCode, including inside Toolbox if that is where OpenCode runs.
+
+## Update
+
+Pull or download the latest version, run `sh install.sh` again, and restart OpenCode.
 
 ## Read
 
