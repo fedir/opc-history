@@ -1,11 +1,18 @@
 // Copyright (C) 2026 OPC History contributors. SPDX-License-Identifier: GPL-3.0-only
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
 export default async function OpcHistoryPlugin({ directory }) {
   const logFile = join(homedir(), ".opc_history.log");
   appendFileSync(logFile, "", { mode: 0o600 });
+
+  // Unlimited unless OPC_HISTORY_SIZE is set; then keep the newest entries (trimmed once, at load).
+  const maxLines = Number(process.env.OPC_HISTORY_SIZE);
+  try {
+    const lines = maxLines > 0 ? readFileSync(logFile, "utf8").split("\n").filter(Boolean) : [];
+    if (lines.length > maxLines) writeFileSync(logFile, lines.slice(-maxLines).join("\n") + "\n");
+  } catch {}
 
   return {
     "tool.execute.before": async ({ tool, sessionID }, { args }) => {

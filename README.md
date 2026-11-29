@@ -46,7 +46,17 @@ Example:
 
 One line per tool request, with your machine's local timestamp (`YYYY-MM-DD HH:MM:SS`), short session ID (last 6 characters, to tell concurrent agents apart), tool name, project, and full command or file path. The time follows daylight-saving changes automatically. Other tools show their arguments. Multiline commands use literal `\n` and `\r` so each entry stays on one line.
 
-Logs append indefinitely, like shell history. They record requests, not command output or individual child processes. The log is private to your user and may contain secrets included in commands.
+They record requests, not command output or individual child processes. The log is private to your user and may contain secrets included in commands.
+
+## Limit history size
+
+By default the log grows indefinitely. To keep only the newest N entries, set `OPC_HISTORY_SIZE` in the environment OpenCode starts from, for example in `~/.zshrc` or `~/.bashrc`:
+
+```sh
+export OPC_HISTORY_SIZE=1000
+```
+
+Older entries are dropped when OpenCode starts. Open a new terminal before launching OpenCode.
 
 ## Uninstall
 

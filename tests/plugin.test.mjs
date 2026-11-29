@@ -1,7 +1,7 @@
 // Copyright (C) 2026 OPC History contributors. SPDX-License-Identifier: GPL-3.0-only
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import plugin from "../plugin/opc-history.js";
@@ -37,6 +37,29 @@ test("appends tool history to one private file, including complete multiline com
     else process.env.HOME = originalHome;
     if (originalTZ === undefined) delete process.env.TZ;
     else process.env.TZ = originalTZ;
+    rmSync(home, { recursive: true });
+  }
+});
+
+test("keeps only the newest OPC_HISTORY_SIZE entries when set, and everything otherwise", async () => {
+  const home = mkdtempSync(join(tmpdir(), "opencode-history-"));
+  const originalHome = process.env.HOME;
+  process.env.HOME = home;
+  process.env.OPC_HISTORY_SIZE = "3";
+  try {
+    const file = join(home, ".opc_history.log");
+    writeFileSync(file, Array.from({ length: 10 }, (_, i) => `old ${i + 1}\n`).join(""), { mode: 0o600 });
+    await plugin({ directory: "/project" });
+    assert.equal(readFileSync(file, "utf8"), "old 8\nold 9\nold 10\n");
+    assert.equal(statSync(file).mode & 0o777, 0o600);
+    delete process.env.OPC_HISTORY_SIZE;
+    writeFileSync(file, "a\nb\nc\nd\n");
+    await plugin({ directory: "/project" });
+    assert.equal(readFileSync(file, "utf8"), "a\nb\nc\nd\n");
+  } finally {
+    if (originalHome === undefined) delete process.env.HOME;
+    else process.env.HOME = originalHome;
+    delete process.env.OPC_HISTORY_SIZE;
     rmSync(home, { recursive: true });
   }
 });
