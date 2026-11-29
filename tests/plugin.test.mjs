@@ -13,7 +13,7 @@ test("appends tool history to one private file, including complete multiline com
   process.env.HOME = home;
   process.env.TZ = "Pacific/Honolulu";
   try {
-    const started = Date.now();
+    const started = Math.floor(Date.now() / 1000) * 1000;
     const hooks = await plugin({ directory: "/project" });
     await hooks["tool.execute.before"]({ tool: "bash", sessionID: "ses_abc123def456XYZ789" }, { args: { command: "git status\nnpm test" } });
     await hooks["tool.execute.before"]({ tool: "read", sessionID: "ses_other00000000QRS456" }, { args: { filePath: "/project/package.json" } });
@@ -24,8 +24,8 @@ test("appends tool history to one private file, including complete multiline com
     const lines = readFileSync(file, "utf8").trimEnd().split("\n");
     assert.deepEqual(readdirSync(home), [".opc_history.log"]);
     assert.equal(lines.length, 3);
-    assert.match(lines[0], /^\d{4}-\d{2}-\d{2}T\S+-10:00 XYZ789 \[bash\] \/project \| git status\\nnpm test$/);
-    const timestamp = Date.parse(lines[0].split(" ")[0]);
+    assert.match(lines[0], /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} XYZ789 \[bash\] \/project \| git status\\nnpm test$/);
+    const timestamp = Date.parse(lines[0].slice(0, 19));
     assert.ok(timestamp >= started && timestamp <= Date.now());
     assert.match(lines[1], / QRS456 \[read\]/);
     assert.ok(lines[1].endsWith("[read] /project | /project/package.json"));

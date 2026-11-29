@@ -35,12 +35,12 @@ tail -f ~/.opc_history.log
 Example:
 
 ```text
-2026-11-29T18:10:01.000+01:00 k3Fq9z [bash] /project | git status
-2026-11-29T18:10:03.000+01:00 k3Fq9z [read] /project | /project/package.json
-2026-11-29T18:10:07.000+01:00 k3Fq9z [edit] /project | /project/src/index.ts
+2026-11-29 18:10:01 k3Fq9z [bash] /project | git status
+2026-11-29 18:10:03 k3Fq9z [read] /project | /project/package.json
+2026-11-29 18:10:07 k3Fq9z [edit] /project | /project/src/index.ts
 ```
 
-One line per tool request, with your machine's local timestamp and timezone offset, short session ID (last 6 characters, to tell concurrent agents apart), tool name, project, and full command or file path. The offset follows daylight-saving changes automatically. Other tools show their arguments. Multiline commands use literal `\n` and `\r` so each entry stays on one line.
+One line per tool request, with your machine's local timestamp (`YYYY-MM-DD HH:MM:SS`), short session ID (last 6 characters, to tell concurrent agents apart), tool name, project, and full command or file path. The time follows daylight-saving changes automatically. Other tools show their arguments. Multiline commands use literal `\n` and `\r` so each entry stays on one line.
 
 Logs append indefinitely, like shell history. They record requests, not command output or individual child processes. The log is private to your user and may contain secrets included in commands.
 
