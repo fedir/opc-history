@@ -14,8 +14,12 @@ export default async function OpcHistoryPlugin({ directory }) {
     if (lines.length > maxLines) writeFileSync(logFile, lines.slice(-maxLines).join("\n") + "\n");
   } catch {}
 
+  // Every tool is logged unless OPC_HISTORY_TOOLS lists some (comma-separated, e.g. "bash,edit").
+  const only = (process.env.OPC_HISTORY_TOOLS ?? "").split(",").map((name) => name.trim().toLowerCase()).filter(Boolean);
+
   return {
     "tool.execute.before": async ({ tool, sessionID }, { args }) => {
+      if (only.length && !only.includes(String(tool).toLowerCase())) return;
       const details = args?.command ?? args?.filePath ?? args?.path ?? JSON.stringify(args ?? {});
       const now = new Date();
       const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace("T", " ");

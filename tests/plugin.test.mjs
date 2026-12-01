@@ -63,3 +63,27 @@ test("keeps only the newest OPC_HISTORY_SIZE entries when set, and everything ot
     rmSync(home, { recursive: true });
   }
 });
+
+test("logs only the tools listed in OPC_HISTORY_TOOLS when set, and every tool otherwise", async () => {
+  const home = mkdtempSync(join(tmpdir(), "opencode-history-"));
+  const originalHome = process.env.HOME;
+  process.env.HOME = home;
+  process.env.OPC_HISTORY_TOOLS = "bash, Edit";
+  try {
+    const file = join(home, ".opc_history.log");
+    const hooks = await plugin({ directory: "/project" });
+    for (const tool of ["bash", "read", "edit", "grep"]) {
+      await hooks["tool.execute.before"]({ tool }, { args: { command: tool } });
+    }
+    assert.deepEqual(readFileSync(file, "utf8").trimEnd().split("\n").map((l) => l.match(/\[(\w+)\]/)[1]), ["bash", "edit"]);
+    delete process.env.OPC_HISTORY_TOOLS;
+    const all = await plugin({ directory: "/project" });
+    await all["tool.execute.before"]({ tool: "read" }, { args: { filePath: "/f" } });
+    assert.match(readFileSync(file, "utf8"), /\[read\]/);
+  } finally {
+    if (originalHome === undefined) delete process.env.HOME;
+    else process.env.HOME = originalHome;
+    delete process.env.OPC_HISTORY_TOOLS;
+    rmSync(home, { recursive: true });
+  }
+});

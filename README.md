@@ -58,6 +58,16 @@ export OPC_HISTORY_SIZE=1000
 
 Older entries are dropped when OpenCode starts. Open a new terminal before launching OpenCode.
 
+## Limit tool types
+
+By default every tool is logged. To keep only some, list them in `OPC_HISTORY_TOOLS` (comma-separated, case-insensitive), the same way as the size limit:
+
+```sh
+export OPC_HISTORY_TOOLS=bash,edit,write
+```
+
+Other tools (`read`, `grep`, and so on) are then not recorded. The names are the ones shown in brackets in the log.
+
 ## Uninstall
 
 ```sh
